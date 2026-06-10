@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineSuggest | Hybrid Recommendation Engine</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-[#07090E] text-slate-100 min-h-screen flex flex-col font-['Outfit']">
+
+    <!-- Header -->
+    <header class="bg-[#0C0F17] border-b border-slate-800/80 px-6 py-4 flex items-center justify-between shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="logo-box text-2xl">🎬</div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+                    CineSuggest <span class="text-xs bg-red-600/20 text-red-500 font-semibold px-2 py-0.5 rounded border border-red-500/30">Hybrid Recommender</span>
+                </h1>
+                <p class="text-xs text-slate-400">Collaborative & Content-Based Movie Intelligence</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></span>
+                <span class="text-slate-400 font-medium">Model Status: Active</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-6 grid grid-cols-1 xl:grid-cols-4 gap-6 overflow-hidden max-h-[calc(100vh-80px)]">
+        
+        <!-- Column 1: Active User Likert Ratings Simulator -->
+        <section class="bg-[#0C0F17] border border-slate-800/60 rounded-xl p-5 flex flex-col space-y-4 overflow-y-auto">
+            <div>
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 mb-1">👤 Active Profile Simulator</h2>
+                <p class="text-xs text-slate-400">Rate movies to customize your user preference vector.</p>
+            </div>
+
+            <!-- Add Rating Form -->
+            <div class="bg-[#111622] rounded-lg p-3.5 border border-slate-800/80 space-y-3">
+                <div class="text-xs font-semibold text-slate-300">Add Rating</div>
+                <div>
+                    <label for="movie-select" class="text-[10px] text-slate-400 block mb-1">Select Movie</label>
+                    <select id="movie-select" class="w-full bg-[#07090E] border border-slate-700/80 rounded px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-cyan-500">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="text-[10px] text-slate-400">Your Rating</label>
+                    <div class="flex gap-1" id="star-input-container">
+                        <!-- Interactive 1-5 star selector -->
+                        <span class="star-btn cursor-pointer text-base text-slate-600" data-val="1">★</span>
+                        <span class="star-btn cursor-pointer text-base text-slate-600" data-val="2">★</span>
+                        <span class="star-btn cursor-pointer text-base text-slate-600" data-val="3">★</span>
+                        <span class="star-btn cursor-pointer text-base text-slate-600" data-val="4">★</span>
+                        <span class="star-btn cursor-pointer text-base text-slate-600" data-val="5">★</span>
+                    </div>
+                </div>
+                <button onclick="addActiveRating()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded py-1.5 text-xs transition shadow-lg shadow-cyan-950/30">Submit Rating</button>
+            </div>
+
+            <!-- Current Ratings List -->
+            <div class="flex-1 flex flex-col min-h-[180px]">
+                <div class="text-xs font-semibold text-slate-400 mb-2 flex justify-between">
+                    <span>Active Ratings Vector</span>
+                    <button onclick="clearRatings()" class="text-[10px] text-red-400 hover:underline">Clear All</button>
+                </div>
+                <div id="ratings-vector" class="space-y-2 flex-1 overflow-y-auto pr-1">
+                    <!-- Dynamic rating list -->
+                    <div class="text-xs text-slate-500 italic text-center py-4">No ratings added yet. Add ratings above or click a preset vector below.</div>
+                </div>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="pt-3 border-t border-slate-800/80">
+                <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Preset Vectors</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="loadPreset('scifi')" class="bg-[#111622] hover:bg-slate-800 border border-slate-800 text-[10px] py-1.5 rounded text-slate-300">🛸 Sci-Fi Lover</button>
+                    <button onclick="loadPreset('romance')" class="bg-[#111622] hover:bg-slate-800 border border-slate-800 text-[10px] py-1.5 rounded text-slate-300">💖 Romance Fan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Column 2 & 3: Recommendations Dashboard -->
+        <section class="xl:col-span-2 flex flex-col space-y-4 overflow-hidden">
+            
+            <!-- Model Parameter Controls -->
+            <div class="bg-[#0C0F17] border border-slate-800/60 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="max-w-sm">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 mb-1">🎛️ Hybrid Weight Controller</h2>
+                    <p class="text-xs text-slate-400">Balance content matching similarity against collaborative user traits.</p>
+                </div>
+                <div class="flex-1 max-w-xs space-y-1">
+                    <input type="range" id="alpha-slider" min="0.0" max="1.0" step="0.1" value="0.5" class="w-full accent-cyan-500" oninput="updateAlphaLabel(this.value)">
+                    <div class="flex justify-between text-[10px] text-slate-400">
+                        <span>👥 Collab (0.0)</span>
+                        <span class="font-bold text-cyan-400" id="alpha-val">50% Content / 50% Collab</span>
+                        <span>🛸 Content (1.0)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rec Results Container -->
+            <div class="flex-1 flex flex-col space-y-3 overflow-hidden">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">🔥 Custom Recommendations Feed</h3>
+                <div id="recommendations-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto flex-1 pr-1 pb-4">
+                    <!-- Dynamic rec cards loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Column 4: Content Similarity Movie Finder -->
+        <section class="bg-[#0C0F17] border border-slate-800/60 rounded-xl p-5 flex flex-col space-y-4 overflow-y-auto">
+            <div>
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 mb-1">🔍 Content-Similar Search</h2>
+                <p class="text-xs text-slate-400">Select any movie to query its closest TF-IDF content matches.</p>
+            </div>
+
+            <div>
+                <label for="search-select" class="text-[10px] text-slate-400 block mb-1">Target Movie</label>
+                <select id="search-select" onchange="fetchContentMatches(this.value)" class="w-full bg-[#07090E] border border-slate-700/80 rounded px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-cyan-500">
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+
+            <div class="flex-1 flex flex-col">
+                <div class="text-xs font-semibold text-slate-400 mb-2">Content Match Scores</div>
+                <div id="content-matches-list" class="space-y-3 flex-1 overflow-y-auto pr-1">
+                    <!-- Dynamic list of content matches -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

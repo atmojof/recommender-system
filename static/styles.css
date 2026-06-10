@@ -1,0 +1,50 @@
+.logo-box {
+    background: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Custom scrollbars for dashboard panels */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: #07090E;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1E293B;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #06B6D4;
+}
+
+/* Glowing cards */
+.rec-card {
+    background-color: #0C0F17;
+    border: 1px solid #1E293B;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.rec-card:hover {
+    transform: translateY(-2px);
+    border-color: #06B6D4/60;
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+}
+
+.glow-text-cyan {
+    text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+}
+
+/* Custom slider aesthetics */
+input[type="range"]::-webkit-slider-thumb {
+    box-shadow: 0 0 8px rgba(6, 182, 212, 0.8);
+}
